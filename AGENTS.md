@@ -10,7 +10,7 @@ Guia técnico completo (estrutura, capturas visuais, segurança, análise estát
 - tipos: `npm run check`
 - lint: `npm run lint:deps` e `npm run lint:unused`; `npm run lint` inclui o Semgrep, que exige `npm run security:semgrep:setup`
 - formatação: `npm run format:check`
-- testes: `npm run test:e2e`, que já faz o build (um arquivo: `npm run test:e2e -- tests/e2e/theme.spec.ts`; antes, `npx playwright install chromium`)
+- testes: `npm run test:e2e`, que já faz o build (um arquivo: `npm run test:e2e -- tests/e2e/theme.spec.ts`; antes, `npx playwright install --with-deps chromium`)
 - tipos, build, claims e e2e juntos: `npm run verify`
 
 ## Estrutura
