@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+    # `edited` revalidates the title, which becomes the squash commit.
+    types: [opened, synchronize, reopened, edited]
   schedule:
     - cron: '23 12 * * 1'
   workflow_dispatch:
@@ -61,10 +63,14 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci --ignore-scripts --no-audit
+      - run: npm run format:check
       - run: npm run lint:deps
       - run: npm run lint:unused
       - run: npm run check
+      - run: npm run test:unit
       - run: npm run build
+      - run: npm run test:claims:self
+      - run: npm run test:claims
 
   semgrep:
     name: Semgrep
@@ -95,6 +101,11 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci --ignore-scripts --no-audit
+      - name: Validate pull request title
+        if: ${{ github.event_name == 'pull_request' }}
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: printf '%s\n' "$PR_TITLE" | npx --no-install commitlint
       - name: Validate commit messages
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
