@@ -104,11 +104,13 @@ npm run lint                  # dependency-cruiser, Knip, Semgrep
 npm run lint:commits           # validates the most recent commit
 ```
 
-Husky runs Commitlint before accepting each commit. Use Conventional Commits, for
-example `feat: adiciona projeto`, `fix: corrige navegação` or `docs: atualiza README`.
-CI also validates the commit range on pull requests and pushes, with a last-commit
-fallback for a new or rewritten root. Hooks are local conveniences; CI runs the
-checks independently, including when dependencies are installed with scripts disabled.
+Husky runs Commitlint before accepting each commit. Use Conventional Commits in
+English, for example `feat: add project`, `fix: correct navigation` or `docs: update guide`.
+CI applies the same rules to the pull request title, which becomes the squash commit, and
+checks it again when the title is edited. CI also validates the commit range on pull
+requests and pushes, with a last-commit fallback for a new or rewritten root. Hooks are
+local conveniences; CI runs the checks independently, including when dependencies are
+installed with scripts disabled.
 
 Dependency-cruiser checks JS/TS modules for cycles, unresolved imports, forbidden
 UI dependencies from `src/lib`, tooling imports from application code, and Node
@@ -125,5 +127,13 @@ scripts; Astro checks and browser tests remain necessary. Metrics are disabled,
 no Semgrep account is required, and findings fail CI. Semgrep's Python environment
 is installed under `.tools/` and is not committed.
 
-The Security workflow includes all these checks, plus the existing Gitleaks and
-npm audit jobs. Actions are pinned to commits and tracked by Dependabot.
+In Claude Code, the `PostToolUse` hook in `.claude/settings.json` runs
+`scripts/check-edited-file.mjs` after each Edit or Write. It formats the edited file with
+Prettier, then checks JS/TS modules with dependency-cruiser and, when installed, Semgrep.
+Failures go back to the agent. It covers the same paths as `npm run format:check`, so
+Markdown is never rewritten. Knip needs the whole project and runs only in `npm run lint`
+and CI. `npm run test:unit` tests the hook.
+
+The Security workflow includes all these checks, plus formatting, types, unit tests, build,
+the claims gate and the existing Gitleaks and npm audit jobs. Browser tests do not run in CI. Actions are pinned to commits and tracked
+by Dependabot.
